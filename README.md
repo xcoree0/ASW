@@ -14,8 +14,6 @@ Root gerektirmeden Android (ARM64) üzerinde Windows uygulamaları. Sanal makine
 | Adreno | Turnip (Vulkan) + Zink | Model desteğine bağlı |
 | Mali / diğer | VirGL → telefonun GLES sürücüsü | Vulkan/DXVK/D3D12 yok, D3D11 sınırlı, daha yavaş |
 
-## Derleme
-GitHub'a gönderin; **Actions → APK** çıktısından indirin.
 
 ## Sorun giderme
 Kayıtlar uygulamanın `files/asw.log` dosyasındadır. Android 12+ arka plan süreçlerini kapatabilir ("phantom process killer"). Bilgisayardan bir kez:
