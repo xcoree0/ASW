@@ -65,10 +65,9 @@ class Main : ComponentActivity() {
     }
 
     private fun launch(target: String) {
-        val screen = packageManager.getLaunchIntentForPackage("com.termux.x11") ?: run { toast("Önce Termux:X11 uygulamasını kurun"); return }
         startForegroundService(Intent(this, Keep::class.java))
         thread {
-            runCatching { asw.display(); runOnUiThread { startActivity(screen) }; asw.run(target) }
+            runCatching { asw.display(); runOnUiThread { startActivity(Intent(this, Screen::class.java)) }; asw.run(target) }
                 .onFailure { toast("Açılamadı: ${it.message}") }
         }
     }
@@ -92,7 +91,7 @@ class Main : ComponentActivity() {
     }
 
     @Composable
-    private fun Setup() = Column(Modifier.fillMaxSize(), Arrangement.Center) {
+    private fun Setup() = Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Arrangement.Center) {
         Text("ASW", style = MaterialTheme.typography.displayLarge, color = Teal)
         Text("Windows uygulamaları için Wine 11 kurulacak. İndirme büyük, Wi-Fi kullanın.\nGPU: ${asw.gpu}")
         Spacer(Modifier.height(24.dp))

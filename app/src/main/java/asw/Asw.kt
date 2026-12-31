@@ -13,12 +13,13 @@ private const val PROOT = "https://raw.githubusercontent.com/green-green-avk/bui
 private const val DEBIAN = "https://github.com/termux/proot-distro/releases/download/v4.26.0/debian-trixie-aarch64-pd-v4.26.0.tar.xz"
 private const val DEBIAN_SHA = "cda75346f2c9e09e8a802665745b5a7e2bd6d8584dbf1c86c8c57ef54c4e2d3c"
 private const val LAUNCH = """
-if [ -e /dev/kgsl-3d0 ]; then export MESA_LOADER_DRIVER_OVERRIDE=zink TU_DEBUG=noconform
+if [ -e /dev/kgsl-3d0 ]; then export MESA_LOADER_DRIVER_OVERRIDE=zink TU_DEBUG=noconform MESA_VK_WSI_DEBUG=sw
 elif [ -S /tmp/.virgl_test ]; then export GALLIUM_DRIVER=virpipe VTEST_SOCKET_NAME=/tmp/.virgl_test; fi
+d="explorer /desktop=ASW,1280x720"
 case "$1" in
- desktop) wine explorer /desktop=ASW,1280x720;;
- *.[mM][sS][iI]) wine msiexec /i "$(winepath -w "$1")";;
- *) wine start /wait /unix "$1";;
+ desktop) wine $d;;
+ *.[mM][sS][iI]) wine $d msiexec /i "$(winepath -w "$1")";;
+ *) wine $d start /wait /unix "$1";;
 esac
 """
 
@@ -26,7 +27,7 @@ class Asw(private val c: Context) {
     private companion object { var x: Process? = null; var virgl: Process? = null }
     val fs = File(c.filesDir, "rootfs")
     val drive = File(fs, "root/.wine/drive_c")
-    val ready get() = File(fs, "root/.asw-ready").exists()
+    val ready get() = File(fs, "root/.asw-ready").exists() && File(fs, "usr/bin/Xtigervnc").exists()
     val gpu = if (File("/dev/kgsl-3d0").exists()) "Adreno (Turnip)" else "Mali / diğer (VirGL)"
     private val log = File(c.filesDir, "asw.log")
     private val prefs = c.getSharedPreferences("asw", 0)
@@ -86,13 +87,14 @@ class Asw(private val c: Context) {
 
     fun display() {
         if (x?.isAlive != true) {
-            val apk = c.packageManager.getApplicationInfo("com.termux.x11", 0).sourceDir
-            x = ProcessBuilder("/system/bin/app_process", "/", "com.termux.x11.Loader", ":0").apply {
-                environment().putAll(mapOf("CLASSPATH" to apk, "TMPDIR" to "$fs/tmp", "XKB_CONFIG_ROOT" to "$fs/usr/share/X11/xkb"))
-            }.logged().start()
+            val sock = File(fs, "tmp/.asw-vnc")
+            listOf(sock, File(fs, "tmp/.X0-lock"), File(fs, "tmp/.X11-unix/X0")).forEach { it.delete() }
+            x = guest("/usr/bin/Xtigervnc", ":0", "-geometry", "1280x720", "-depth", "24", "-SecurityTypes", "None",
+                "-rfbport", "-1", "-rfbunixpath", "/tmp/.asw-vnc", "-nolisten", "tcp", "-nolisten", "local", "-AlwaysShared")
+            repeat(100) { if (!sock.exists()) Thread.sleep(100) }
+            check(sock.exists()) { "Ekran sunucusu başlamadı" }
         }
-        if (!File("/dev/kgsl-3d0").exists() && virgl?.isAlive != true) startVirgl()
-        Thread.sleep(2000)
+        if (!File("/dev/kgsl-3d0").exists() && virgl?.isAlive != true) { startVirgl(); Thread.sleep(1000) }
     }
 
     private fun startVirgl() {

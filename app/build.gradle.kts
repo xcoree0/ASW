@@ -10,8 +10,8 @@ android {
         applicationId = "io.github.asw"
         minSdk = 29
         targetSdk = 28 // indirilen ikili dosyaları çalıştırabilmek için
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 3
+        versionName = "0.2.1"
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
