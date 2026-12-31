@@ -2,7 +2,7 @@
 
 Root gerektirmeden Android (ARM64) üzerinde Windows uygulamaları. Sanal makine yok: Wine 11 (Hangover) ARM64 olarak çalışır, yalnızca uygulamanın x86/x86_64 kodu çevrilir.
 
-**Durum: deneysel. Henüz derlenip cihazda test edilmedi.**
+**Durum: deneysel. Hala hatalar veya buglar olabilir.**
 
 ## Gerekenler
 - Android 10+, ARM64
