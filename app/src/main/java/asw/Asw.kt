@@ -15,11 +15,10 @@ private const val DEBIAN_SHA = "cda75346f2c9e09e8a802665745b5a7e2bd6d8584dbf1c86
 private const val LAUNCH = """
 if [ -e /dev/kgsl-3d0 ]; then export MESA_LOADER_DRIVER_OVERRIDE=zink TU_DEBUG=noconform MESA_VK_WSI_DEBUG=sw
 elif [ -S /tmp/.virgl_test ]; then export GALLIUM_DRIVER=virpipe VTEST_SOCKET_NAME=/tmp/.virgl_test; fi
-d="explorer /desktop=ASW,1280x720"
 case "$1" in
- desktop) wine $d;;
- *.[mM][sS][iI]) wine $d msiexec /i "$(winepath -w "$1")";;
- *) wine $d start /wait /unix "$1";;
+ desktop) wine explorer /desktop=ASW,1280x720;;
+ *.[mM][sS][iI]) wine explorer /desktop=ASW,1280x720 msiexec /i "$(winepath -w "$1")";;
+ *) wine explorer /desktop=ASW,1280x720 start /wait /unix "$1";;
 esac
 """
 
