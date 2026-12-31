@@ -42,7 +42,8 @@ class Keep : Service() {
 class Main : ComponentActivity() {
     private lateinit var asw: Asw
     private var tick by mutableIntStateOf(0)
-    private var status by mutableStateOf<String?>(null)
+    // Ekran yeniden oluşsa da süren kurulum görünsün; ikinci kez başlatılmasın
+    private companion object { var status by mutableStateOf<String?>(null) }
 
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
