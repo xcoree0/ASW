@@ -68,7 +68,13 @@ class Asw(private val c: Context) {
         }
     }
 
+    /** Yarım kalmış kurulumdan kalan süreçler dpkg kilidini tutar. */
+    private fun killLeftovers() = File("/proc").list().orEmpty().mapNotNull { it.toIntOrNull() }
+        .filter { it != android.os.Process.myPid() && runCatching { Os.stat("/proc/$it").st_uid }.getOrNull() == android.os.Process.myUid() }
+        .forEach { android.os.Process.killProcess(it) }
+
     fun install(step: (String) -> Unit) {
+        killLeftovers()
         step("proot hazırlanıyor")
         untar(GZIPInputStream(fetch(PROOT).inputStream()), c.filesDir, 0)
         if (!File(fs, ".extracted").exists()) {
